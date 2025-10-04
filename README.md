@@ -44,3 +44,7 @@ blender --background --python <python-script-to-run-at-startup> -- -a <Argument 
 
 - [ ] Add image textures for wheat model
 - [ ] Add Windows support for installation scripts
+
+- [ ] Add more variety in height
+- [ ] Use different textures for wheat heads
+- [ ] Use more complex stem parts instead of cylinders

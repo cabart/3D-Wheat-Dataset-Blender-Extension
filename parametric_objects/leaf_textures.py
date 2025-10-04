@@ -622,6 +622,7 @@ head_colors = [
 ]
 
 
+
 def create_head_texture(material_name: str = "HeadMaterial"):
     return create_grass_texture(
         material_name, colors=head_colors, brown_tips=False, small=True
@@ -659,6 +660,64 @@ def set_color_ramp_colors(color_ramp, colors):
         color_ramp.elements[i].color = color[1]
 
 
+def create_wheat_texture(
+    material_name: str = "WheatMaterial"):
+    # Delete material if it already exists
+    if material_name in bpy.data.materials:
+        bpy.data.materials.remove(bpy.data.materials[material_name])
+
+    # Create image texture
+    material = bpy.data.materials.new(name=material_name)
+    material.use_nodes = True
+    material.use_fake_user = True
+    nodes = material.node_tree.nodes
+    links = material.node_tree.links
+    nodes.clear()
+
+    import os
+    import random
+    random_number = random.randint(1, 11)
+
+    extension_folder = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    wheat_texture_file = os.path.join(extension_folder, f"textures/wheat/{random_number}.png")
+
+    # Create image texture node
+    image_node = nodes.new(type="ShaderNodeTexImage")
+    image_node.location = (0, 0)
+    image_node.image = bpy.data.images.load(
+        wheat_texture_file
+    )
+
+    # Principled BSDF shader
+    principled_node = nodes.new(type="ShaderNodeBsdfPrincipled")
+    principled_node.location = (1600, 300)
+    principled_node.inputs["Roughness"].default_value = 0.5
+
+    links.new(image_node.outputs["Color"], principled_node.inputs["Base Color"])
+
+    # Translucent BSDF shader
+    translucent_node = nodes.new(type="ShaderNodeBsdfTranslucent")
+    translucent_node.location = (1600, -100)
+
+    links.new(image_node.outputs["Color"], translucent_node.inputs["Color"])
+
+    # Combining shaders
+    add_shader_node = nodes.new(type="ShaderNodeAddShader")
+    add_shader_node.location = (2000, 100)
+
+
+    links.new(principled_node.outputs["BSDF"], add_shader_node.inputs[0])
+    links.new(translucent_node.outputs["BSDF"], add_shader_node.inputs[1])
+
+    # Material output node
+    material_output_node = nodes.new(type="ShaderNodeOutputMaterial")
+    material_output_node.location = (2200, 100)
+    links.new(add_shader_node.outputs["Shader"], material_output_node.inputs["Surface"])
+
+    return material
+
+
+
 def create_grass_texture(
     material_name: str = "LeafMaterial",
     colors=green_color,
@@ -666,6 +725,8 @@ def create_grass_texture(
     brown_tips=False,
     small=False,
 ):
+    return create_wheat_texture(material_name)
+
     # Delete material if it already exists
     if material_name in bpy.data.materials:
         bpy.data.materials.remove(bpy.data.materials[material_name])

@@ -57,9 +57,9 @@ def wheat(
     PLASTOCHRON = 2  # Time between leaf production
     dT = 1  # Time step size
     LeafLen = 30  # Scaling factor for leaf length, 'base leaf length'
-    IntLen = 10  # Scaling factor for internode length, 'base internode length'
+    IntLen = 10 + random.randrange(-100, 100)/100  # Scaling factor for internode length, 'base internode length'
     BrAngle = 0  # Scaling factor for branching angle (0 = 0 Degrees, 1 = 90 degrees)
-    TopInternodeLength = 13  # Length of the top internode
+    TopInternodeLength = 13 + random.randrange(-200, 200)/100  # Length of the top internode
 
     MaxLeafs = 8  # Not properly used yet
 
